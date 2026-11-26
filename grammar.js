@@ -360,9 +360,16 @@ module.exports = grammar({
       'except',
       optional(seq(
         field('value', $.expression),
-        optional(seq(
-          choice('as', ','),
-          field('alias', $.expression),
+        optional(choice(
+          seq(
+            'as',
+            field('alias', $.expression),
+          ),
+          seq(
+            repeat1(seq(',', field('value', $.expression))),
+            optional(','),
+          ),
+          ',',
         )),
       )),
       ':',
@@ -372,10 +379,17 @@ module.exports = grammar({
     except_group_clause: $ => seq(
       'except*',
       seq(
-        $.expression,
-        optional(seq(
-          'as',
-          $.expression,
+        field('value', $.expression),
+        optional(choice(
+          seq(
+            'as',
+            field('alias', $.expression),
+          ),
+          seq(
+            repeat1(seq(',', field('value', $.expression))),
+            optional(','),
+          ),
+          ',',
         )),
       ),
       ':',
@@ -910,7 +924,7 @@ module.exports = grammar({
     subscript: $ => prec(PREC.call, seq(
       field('value', $.primary_expression),
       '[',
-      commaSep1(field('subscript', choice($.expression, $.slice))),
+      commaSep1(field('subscript', choice($.expression, $.slice, $.list_splat))),
       optional(','),
       ']',
     )),
